@@ -380,14 +380,23 @@ function santaVoice() {
   for (const re of SANTA_VOICES) { const v = en.find(x => re.test(x.name)); if (v) return v; }
   return en.find(x => /en[-_](NZ|AU|GB)/i.test(x.lang)) || en[0] || vs[0];
 }
+let speakT = 0;
 function speak(text) {
   if (!settings.voice || !('speechSynthesis' in window)) return;
+  const go = () => {
+    try {
+      const v = santaVoice();
+      const u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ', '));
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.pitch = settings.pitch; u.rate = settings.rate; u.volume = 1;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+  clearTimeout(speakT);
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ', '));
-    const v = santaVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-    u.pitch = settings.pitch; u.rate = settings.rate; u.volume = 1;
-    speechSynthesis.speak(u);
+    // iPad Safari can drop the chosen voice on an utterance spoken straight after cancel(), so pause briefly
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); speakT = setTimeout(go, 150); }
+    else go();
   } catch (e) {}
 }
 function say(text, aloud) {
