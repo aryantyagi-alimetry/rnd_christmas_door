@@ -1,0 +1,11 @@
+{
+  "name": "Santa's Gastric Test",
+  "short_name": "Santa's Test",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#f6f1ea",
+  "theme_color": "#c8102e",
+  "icons": [{"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+            {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]
+}
